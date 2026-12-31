@@ -10,7 +10,7 @@
 
 #include <memory>
 
-#define JUCE_GUI_BASICS_INCLUDE_XHEADERS 1
+
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_processors/format_types/juce_LegacyAudioParameter.cpp>
@@ -35,7 +35,7 @@ JUCE_END_IGNORE_WARNINGS_GCC_LIKE
 
 #if JUCE_LINUX
 #if JUCE_VERSION >= 0x080000
-#include <juce_audio_plugin_client/detail/juce_LinuxMessageThread.h>
+namespace juce::detail { bool dispatchNextMessageOnSystemQueue(bool); }
 #else
 #include <juce_audio_plugin_client/utility/juce_LinuxMessageThread.h>
 #endif
@@ -91,17 +91,6 @@ template <typename T, int qSize = 4096> class PushPopQ
     T dq[qSize];
 };
 
-/*
- * These functions are the JUCE VST2/3 NSView attachment functions. We compile them into
- * our clap dll by, on macos, also linking clap_juce_mac.mm
- */
-namespace juce
-{
-extern JUCE_API void initialiseMacVST();
-extern JUCE_API void *attachComponentToWindowRefVST(Component *, void *parentWindowOrView,
-                                                    bool isNSView);
-} // namespace juce
-
 JUCE_BEGIN_IGNORE_WARNINGS_MSVC(4996) // allow strncpy
 
 /*
@@ -156,7 +145,7 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
 
     ~ClapJuceWrapper() override
     {
-        processor->editorBeingDeleted(editor.get());
+        if (editor) processor->editorBeingDeleted(editor.get());
 
 #if JUCE_LINUX
         if (_host.canUseTimerSupport())
@@ -182,7 +171,7 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
     void onTimer(clap_id timerId) noexcept override
     {
         juce::ignoreUnused(timerId);
-#if LINUX
+#if JUCE_LINUX
         juce::ScopedJuceInitialiser_GUI libraryInitialiser;
         const juce::MessageManagerLock mmLock;
 
@@ -889,11 +878,13 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
         if (isFloating)
             return false;
 
-        if (strcmp(api, CLAP_WINDOW_API_WIN32) == 0 || strcmp(api, CLAP_WINDOW_API_COCOA) == 0 ||
-            strcmp(api, CLAP_WINDOW_API_X11) == 0)
-            return true;
-
-        return false;
+#if JUCE_MAC
+        return api && strcmp(api, CLAP_WINDOW_API_COCOA) == 0;
+#elif JUCE_WINDOWS
+        return api && strcmp(api, CLAP_WINDOW_API_WIN32) == 0;
+#else
+        return api && strcmp(api, CLAP_WINDOW_API_X11) == 0;
+#endif
     }
 
     bool guiCreate(const char *api, bool isFloating) noexcept override
@@ -906,13 +897,14 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
 
         const juce::MessageManagerLock mmLock;
         editor.reset(processor->createEditorIfNeeded());
+        if (!editor) return false;
         editor->addComponentListener(this);
         return editor != nullptr;
     }
 
     void guiDestroy() noexcept override
     {
-        processor->editorBeingDeleted(editor.get());
+        if (editor) processor->editorBeingDeleted(editor.get());
         editor.reset(nullptr);
     }
 
@@ -989,9 +981,11 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
 #if JUCE_MAC
     bool guiCocoaAttach(void *nsView) noexcept
     {
-        juce::initialiseMacVST();
-        auto hostWindow = juce::attachComponentToWindowRefVST(editor.get(), nsView, true);
-        juce::ignoreUnused(hostWindow);
+        if (!editor || !nsView) return false;
+        editor->setTopLeftPosition(0, 0);
+        editor->addToDesktop(0, nsView);
+        editor->setVisible(true);
+        editor->toFront(false);
         return true;
     }
 #endif
@@ -1002,9 +996,6 @@ class ClapJuceWrapper : public clap::helpers::Plugin<clap::helpers::Misbehaviour
         const juce::MessageManagerLock mmLock;
         editor->setVisible(false);
         editor->addToDesktop(0, (void *)window);
-        auto *display = juce::XWindowSystem::getInstance()->getDisplay();
-        juce::X11Symbols::getInstance()->xReparentWindow(display, (Window)editor->getWindowHandle(),
-                                                         window, 0, 0);
         editor->setVisible(true);
         return true;
     }
