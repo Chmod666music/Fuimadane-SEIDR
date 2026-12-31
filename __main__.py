@@ -12,7 +12,7 @@ with zipfile.ZipFile(sys.argv[0]) as z:
         if shutil.which(engine) and subprocess.run([engine,'info'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:break
     else:sys.exit('Mangler en kørende Podman eller Docker med brugeradgang. Intet installeret.')
     digest=hashlib.sha256(Path(sys.argv[0]).read_bytes()).hexdigest()
-    out=Path.home()/('SEIDR-RC3a-'+digest[:12])
+    out=Path.home()/('SEIDR-0.1.1-alpha-'+digest[:12])
     out.mkdir(mode=0o700,exist_ok=True)
     guard=(out/'build.lock').open('a')
     try:fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -32,4 +32,4 @@ with (out/'build.log').open('a') as log:
     status=proc.wait()
     shutil.rmtree(src)
     if status:sys.exit('Bygning stoppet. Logfil '+str(out/'build.log'))
-print('RC3 testpakke:',result)
+print('0.1.1 Public Alpha:',result)

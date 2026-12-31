@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(GranularLab VERSION 0.1.0 LANGUAGES C CXX)
+project(GranularLab VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,7 +44,7 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 juce_add_plugin(GranularLab
-    VERSION 0.1.0
+    VERSION 0.1.1
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Source/SeidrIcon.png"
     COMPANY_NAME "Fuimadane"
     BUNDLE_ID "dk.fuimadane.seidrfx"
@@ -141,13 +141,12 @@ set(SEIDR_FORMATS VST3 Standalone)
 if(APPLE)
     list(APPEND SEIDR_FORMATS AU)
 endif()
-set(SEIDR_PRODUCT "Fuimadane - Granular Synth Lab")
+set(SEIDR_PRODUCT "Fuimadane - SEIDR")
 if(SEIDR_APP_ONLY)
-    set(SEIDR_PRODUCT "Fuimadane - SEIDR")
     set(SEIDR_FORMATS Standalone)
 endif()
 juce_add_plugin(GranularSynthLab
-    VERSION 0.1.0
+    VERSION 0.1.1
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Source/SeidrIcon.png"
     COMPANY_NAME "Fuimadane"
     BUNDLE_ID "dk.fuimadane.granularsynthlab"

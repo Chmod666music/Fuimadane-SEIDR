@@ -86,7 +86,7 @@ namespace GranularLab
         g.drawText("FUIMADANE",49,2,149,22,juce::Justification::centredLeft);
         g.setFont(juce::FontOptions(14.5f,juce::Font::bold));
         g.setColour(juce::Colour(0xff97e8ce));
-        g.drawText(juce::String::fromUTF8("SEIÐR FX   0.1.0   ALPHA"),49,22,170,20,juce::Justification::centredLeft);
+        g.drawText(juce::String::fromUTF8("SEIÐR FX   0.1.1   ALPHA"),49,22,170,20,juce::Justification::centredLeft);
     }
 
     void PresetBar::resized()

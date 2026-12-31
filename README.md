@@ -2,16 +2,18 @@
 
 A granular instrument and a live audio effect for Linux. Start with a voice recording, turn it into four layers, or freeze a few seconds of live sound and scan through it.
 
-## Linux x86_64 · 0.1.0 Public Alpha
+## Linux x86_64 · 0.1.1 Public Alpha
 
 Download the Linux ZIP from [Releases](https://github.com/Chmod666music/Fuimadane-SEIDR/releases). Extract it before launching. Use copies of important projects during the alpha.
 
 | Tool | Standalone | Search in your VST3 host |
 | --- | --- | --- |
-| SEIÐR | Fuimadane-SEIDR-0.1.0-x86_64.AppImage | Fuimadane - Granular Synth Lab |
-| SEIÐR FX | Fuimadane-SEIDR-FX-0.1.0-x86_64.AppImage | Fuimadane - SEIDR FX |
+| SEIÐR | Fuimadane-SEIDR-0.1.1-x86_64.AppImage | Fuimadane - SEIDR |
+| SEIÐR FX | Fuimadane-SEIDR-FX-0.1.1-x86_64.AppImage | Fuimadane - SEIDR FX |
 
-The instrument retains its original host name for compatibility. Copy both complete .vst3 folders from VST3 to ~/.vst3 and rescan. Save a backup before replacing an older build. To run standalone, allow execution in your file manager. If FUSE is unavailable, try the argument `--appimage-extract-and-run`.
+**Upgrading from 0.1.0** · Close your DAW. Move the old `Fuimadane - Granular Synth Lab.vst3` and previous FX bundle to a backup outside all plug-in scan folders. Both VST3 class IDs are unchanged. Avoid scanning two copies of the same plug-in. Check a copy of an existing session before saving over it.
+
+**Installation** · Copy both complete .vst3 folders from VST3 to ~/.vst3 and rescan. To run standalone, allow execution in your file manager. If FUSE is unavailable, try the argument `--appimage-extract-and-run`.
 
 The four Linux binaries reference GLIBC up to 2.35 and GLIBCXX up to 3.4.30. Your system also needs compatible audio and desktop libraries.
 
@@ -28,7 +30,7 @@ For standalone FX, start with headphones at low volume. Select an input and outp
 On one Linux system the standalone FX window initially appeared as a narrow strip. Its cause is still unknown. If this happens, close the app. Back up your FX settings if you want to keep the previous session. From the extracted Linux directory run once:
 
 ```bash
-FUI_FX_SAFE=1 ./Fuimadane-SEIDR-FX-0.1.0-x86_64.AppImage
+FUI_FX_SAFE=1 ./Fuimadane-SEIDR-FX-0.1.1-x86_64.AppImage
 ```
 
 This skips the previous FX session. Closing the app normally may replace that session. Quit and reopen without the variable. Please report repeat occurrences with your desktop environment, display scaling and screen size.
@@ -57,7 +59,7 @@ cd Fuimadane-SEIDR
 For the Linux packaging build, run the complete source ZIP directly with Python 3 on Linux x86_64. This requires Docker or Podman and network access to Debian and the AppImage tools. GitHub's automatic source archives omit submodules.
 
 ```sh
-python3 Fuimadane-SEIDR-0.1.0-alpha-source.zip
+python3 Fuimadane-SEIDR-0.1.1-alpha-source.zip
 ```
 
 For a local native build with CMake 3.22+ and a C++20 compiler run `cmake -P BUILD.cmake` from the source directory. The Linux dependencies are listed in packaging/linux.sh. Windows and macOS builds are experimental. The scripts target VS 2022 x64 on Windows and require Xcode tools on macOS. No signing or notarization is configured.

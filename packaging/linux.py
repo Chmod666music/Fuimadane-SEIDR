@@ -40,6 +40,13 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     base=Path('build')/(target+'_artefacts')/'Release'
     bundle,=(base/'VST3').glob('*.vst3')
     plugin,=bundle.glob('Contents/x86_64-linux/*.so')
+    expected='Fuimadane - '+label
+    if bundle.name!=expected+'.vst3' or plugin.name!=expected+'.so':stop('VST3 filename mismatch')
+    info=json.loads(re.sub(r',\s*([}\]])',r'\1',(bundle/'Contents/Resources/moduleinfo.json').read_text()))
+    audio=[c for c in info['Classes'] if c['Category']=='Audio Module Class']
+    if len(audio)!=1 or audio[0]['CID'].upper()!=cid:stop('VST3 ID changed')
+    if info['Name']!=expected or audio[0]['Name']!=expected:stop('VST3 display name mismatch')
+    report.append(expected+' VST3 name and original CID verified: '+cid)
     verify(plugin)
     if not ctypes.CDLL(str(plugin.resolve())).GetPluginFactory:stop('VST3 entry')
     if cid not in (bundle/'Contents/Resources/moduleinfo.json').read_text().upper():stop('Plugin ID changed')
@@ -53,7 +60,7 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     (app/'AppRun').write_text('#!/bin/sh\nexec "$(dirname "$0")/usr/bin/'+key+'" "$@"\n')
     (app/'AppRun').chmod(0o755)
     (app/(key+'.desktop')).write_text('[Desktop Entry]\nName=Fuimadane – '+label.replace('SEIDR','SEIÐR')+'\nType=Application\nExec='+key+'\nIcon='+key+'\nCategories=AudioVideo;Audio;\nTerminal=false\n')
-    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.0-x86_64.AppImage')
+    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.1-x86_64.AppImage')
     subprocess.run([tool,'--runtime-file',runtime,app,image],check=True,env=dict(os.environ,ARCH='x86_64',APPIMAGE_EXTRACT_AND_RUN='1'))
     image.chmod(0o755)
     check=Path('check-'+key)
@@ -66,7 +73,7 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     report.append(key+' stayed open 8 seconds under Xvfb')
 print(*report,sep='\n')
 (dest/'checks.txt').write_text('\n'.join(report)+'\n')
-file=dest/'SEIDR-0.1.0-Linux-x86_64-RC3.zip'
+file=dest/'Fuimadane-SEIDR-0.1.1-alpha-Linux-x86_64.zip'
 pending=file.with_suffix('.partial')
 with zipfile.ZipFile(pending,'w',zipfile.ZIP_DEFLATED) as z:
     for f in out.rglob('*'):
