@@ -85,7 +85,7 @@ namespace GranularSynthLab
         g.drawText("FUIMADANE",49,2,149,22,juce::Justification::centredLeft);
         g.setFont(juce::FontOptions(14.5f,juce::Font::bold));
         g.setColour(juce::Colour(0xff97e8ce));
-        g.drawText(juce::String::fromUTF8("SEIÐR   0.1.2   ALPHA"),49,22,170,20,juce::Justification::centredLeft);
+        g.drawText(juce::String::fromUTF8("SEIÐR   0.1.3   ALPHA"),49,22,170,20,juce::Justification::centredLeft);
     }
 
     void SynthPresetBar::resized()

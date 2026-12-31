@@ -1,0 +1,74 @@
+name: SEIDR desktop tests
+on:
+  push:
+    branches: [test/seidr-0.1.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: Linux-x86_64
+          - os: windows-2022
+            platform: Windows-x64
+          - os: macos-15
+            platform: macOS-universal
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev libxkbcommon-dev libjack-jackd2-dev zlib1g-dev xvfb xauth xdotool
+      - name: Build synth and FX
+        shell: bash
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            cmake "-DARCH=arm64;x86_64" -P BUILD.cmake
+          else
+            cmake -P BUILD.cmake
+          fi
+      - name: Check both Mac architectures and ad hoc sign test bundles
+        if: runner.os == 'macOS'
+        run: |
+          for b in stage/{CLAP,VST3,Standalone,AU}/*; do
+            for f in "$b"/Contents/MacOS/*; do lipo "$f" -verify_arch arm64 x86_64; done
+            codesign --force --sign - "$b"
+            codesign --verify --strict "$b"
+          done
+      - name: Verify CLAP descriptors
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a python3 packaging/probe.py stage/CLAP
+          else
+            python3 packaging/probe.py stage/CLAP
+          fi
+      - name: Package
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            ditto -c -k --keepParent stage SEIDR.zip
+          elif [[ "$RUNNER_OS" == Linux ]]; then
+            tar czf SEIDR.tar.gz stage
+          else
+            7z a SEIDR.zip stage
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SEIDR-0.1.3-${{ matrix.platform }}-test
+          path: SEIDR.*z*
+          if-no-files-found: error
+          retention-days: 14
