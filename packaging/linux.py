@@ -27,7 +27,8 @@ dest=Path('/out')
 out=Path('SEIDR-Linux')
 out.mkdir()
 shutil.copytree('Notices',out/'Notices')
-shutil.copy2('README.md',out)
+for doc in ['TESTING.md','LICENSE','README.md']:shutil.copy2(doc,out)
+(out/'CLAP').mkdir()
 report=[]
 def verify(f):
     listing=subprocess.check_output(['objdump','-T',f],text=True)
@@ -47,6 +48,9 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     if len(audio)!=1 or audio[0]['CID'].upper()!=cid:stop('VST3 ID changed')
     if info['Name']!=expected or audio[0]['Name']!=expected:stop('VST3 display name mismatch')
     report.append(expected+' VST3 name and original CID verified: '+cid)
+    clap=base/'CLAP'/(expected+'.clap')
+    verify(clap)
+    shutil.copy2(clap,out/'CLAP')
     verify(plugin)
     if not ctypes.CDLL(str(plugin.resolve())).GetPluginFactory:stop('VST3 entry')
     if cid not in (bundle/'Contents/Resources/moduleinfo.json').read_text().upper():stop('Plugin ID changed')
@@ -60,7 +64,7 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     (app/'AppRun').write_text('#!/bin/sh\nexec "$(dirname "$0")/usr/bin/'+key+'" "$@"\n')
     (app/'AppRun').chmod(0o755)
     (app/(key+'.desktop')).write_text('[Desktop Entry]\nName=Fuimadane – '+label.replace('SEIDR','SEIÐR')+'\nType=Application\nExec='+key+'\nIcon='+key+'\nCategories=AudioVideo;Audio;\nTerminal=false\n')
-    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.2-x86_64.AppImage')
+    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.3-x86_64.AppImage')
     subprocess.run([tool,'--runtime-file',runtime,app,image],check=True,env=dict(os.environ,ARCH='x86_64',APPIMAGE_EXTRACT_AND_RUN='1'))
     image.chmod(0o755)
     check=Path('check-'+key)
@@ -75,9 +79,11 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     code=subprocess.run(['xvfb-run','-a','timeout','8s',root/'AppRun'],env=dict(os.environ,HOME=str(check.resolve()))).returncode
     if code!=124:stop(f'{key} exited early ({code})')
     report.append(key+' stayed open 8 seconds under Xvfb')
+subprocess.run(['xvfb-run','-a','python3','packaging/probe.py',str(out/'CLAP')],check=True,timeout=45)
+report.append('CLAP synth and FX descriptors verified')
 print(*report,sep='\n')
 (dest/'checks.txt').write_text('\n'.join(report)+'\n')
-file=dest/'Fuimadane-SEIDR-0.1.2-alpha-Linux-x86_64.zip'
+file=dest/'Fuimadane-SEIDR-0.1.3-test-Linux-x86_64.zip'
 pending=file.with_suffix('.partial')
 with zipfile.ZipFile(pending,'w',zipfile.ZIP_DEFLATED) as z:
     for f in out.rglob('*'):

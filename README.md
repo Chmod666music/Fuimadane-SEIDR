@@ -2,6 +2,10 @@
 
 A granular instrument and a live audio effect for Linux. Start with a voice recording, turn it into four layers, or freeze a few seconds of live sound and scan through it.
 
+## 0.1.3 desktop test builds
+
+See [TESTING.md](TESTING.md) for CLAP, VST3, standalone and macOS AU instructions. This branch is for testing. The existing public alpha is available below.
+
 ## Linux x86_64 · 0.1.2 Public Alpha
 
 Download the Linux ZIP from [Releases](https://github.com/Chmod666music/Fuimadane-SEIDR/releases). Extract it before launching. Use copies of important projects during the alpha.
@@ -59,7 +63,7 @@ cd Fuimadane-SEIDR
 For the Linux packaging build, run the complete source ZIP directly with Python 3 on Linux x86_64. This requires Docker or Podman and network access to Debian and the AppImage tools. GitHub's automatic source archives omit submodules.
 
 ```sh
-python3 Fuimadane-SEIDR-0.1.2-alpha-source.zip
+python3 SEIDR-0.1.3-test-source.zip
 ```
 
 For a local native build with CMake 3.22+ and a C++20 compiler run `cmake -P BUILD.cmake` from the source directory. The Linux dependencies are listed in packaging/linux.sh. Windows and macOS builds are experimental. The scripts target VS 2022 x64 on Windows and require Xcode tools on macOS. No signing or notarization is configured.

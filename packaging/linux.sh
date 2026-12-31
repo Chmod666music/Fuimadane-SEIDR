@@ -31,10 +31,8 @@ if [[ -f /out/compiled.tar ]]; then
     tar -xf /out/compiled.tar
 else
 cmake -G Ninja -B build -S . -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 2 --target GranularLab_VST3 GranularLab_Standalone GranularSynthLab_VST3
-cmake -S . -B build -DSEIDR_APP_ONLY=ON
-cmake --build build --parallel 2 --target GranularSynthLab_Standalone
-tar -cf /out/compiled.tar.tmp build/Granular{Lab,SynthLab}_artefacts/Release/{Standalone,VST3}
+cmake --build build --parallel 2 --target GranularLab_VST3 GranularLab_Standalone GranularSynthLab_VST3 GranularLab_CLAP GranularSynthLab_CLAP GranularSynthLab_Standalone
+tar -cf /out/compiled.tar.tmp build/Granular{Lab,SynthLab}_artefacts/Release/{Standalone,VST3,CLAP}
 mv /out/compiled.tar.tmp /out/compiled.tar
 echo "Compiled binaries saved"
 fi
