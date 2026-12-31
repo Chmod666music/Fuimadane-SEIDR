@@ -12,26 +12,14 @@ add_compile_definitions(JUCE_SILENCE_GLOBAL_VBLANK_WARNING=1)
 # Include JUCE from libs/JUCE
 add_subdirectory(libs/JUCE)
 
-# Apply JUCE 8 compatibility patch to clap-juce-extensions if needed
-find_program(GIT_EXECUTABLE git)
-if(GIT_EXECUTABLE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/patches/clap-juce8.patch")
-    execute_process(
-        COMMAND ${GIT_EXECUTABLE} apply --check ${CMAKE_CURRENT_SOURCE_DIR}/patches/clap-juce8.patch
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/libs/clap-juce-extensions
-        RESULT_VARIABLE PATCH_CHECK_RESULT
-        OUTPUT_QUIET ERROR_QUIET
-    )
-    if(PATCH_CHECK_RESULT EQUAL 0)
-        message(STATUS "Applying JUCE 8 patch to clap-juce-extensions...")
-        execute_process(
-            COMMAND ${GIT_EXECUTABLE} apply ${CMAKE_CURRENT_SOURCE_DIR}/patches/clap-juce8.patch
-            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/libs/clap-juce-extensions
-        )
-    endif()
-endif()
+# The original vendored adapter uses CLAP 0.26. Use the stable 1.x ABI.
+include(FetchContent)
+FetchContent_Declare(modern_clap
+    GIT_REPOSITORY https://github.com/free-audio/clap-juce-extensions.git
+    GIT_TAG b37119e4ddf7da3cc386370ae51831c6b37c0333
+    GIT_SUBMODULES_RECURSE TRUE)
+FetchContent_MakeAvailable(modern_clap)
 
-# Include CLAP extensions for JUCE
-add_subdirectory(libs/clap-juce-extensions EXCLUDE_FROM_ALL)
 
 # ==============================================================================
 # 1. GRANULAR LAB (Audio Effect Plugin)
@@ -107,14 +95,12 @@ target_sources(GranularLab PRIVATE
 
 target_include_directories(GranularLab PRIVATE
     Source
-    libs/clap-juce-extensions/include
 )
 
 target_compile_definitions(GranularLab PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
-    HAS_CLAP_JUCE_EXTENSIONS=1
 )
 
 target_link_libraries(GranularLab PRIVATE
@@ -129,7 +115,6 @@ target_link_libraries(GranularLab PRIVATE
     juce::juce_core
     juce::juce_data_structures
     juce::juce_dsp
-    clap_juce_extensions
 )
 
 clap_juce_extensions_plugin(
@@ -218,14 +203,12 @@ target_sources(GranularSynthLab PRIVATE
 
 target_include_directories(GranularSynthLab PRIVATE
     Source
-    libs/clap-juce-extensions/include
 )
 
 target_compile_definitions(GranularSynthLab PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
-    HAS_CLAP_JUCE_EXTENSIONS=1
 )
 
 target_link_libraries(GranularSynthLab PRIVATE
@@ -240,8 +223,13 @@ target_link_libraries(GranularSynthLab PRIVATE
     juce::juce_core
     juce::juce_data_structures
     juce::juce_dsp
-    clap_juce_extensions
 )
 
 
 clap_juce_extensions_plugin(TARGET GranularSynthLab CLAP_ID "dk.fuimadane.granularsynthlab" CLAP_FEATURES instrument synthesizer granular sampler polyphonic)
+
+# A small standalone test host. Never link the test host into the plug-ins.
+add_executable(seidr_clap_test EXCLUDE_FROM_ALL packaging/clap_test.cpp)
+target_link_libraries(seidr_clap_test PRIVATE clap-core)
+target_link_libraries(seidr_clap_test PRIVATE ${CMAKE_DL_LIBS})
+set_target_properties(seidr_clap_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/checks/$<CONFIG>")

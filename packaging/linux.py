@@ -80,6 +80,7 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     if code!=124:stop(f'{key} exited early ({code})')
     report.append(key+' stayed open 8 seconds under Xvfb')
 subprocess.run(['xvfb-run','-a','python3','packaging/probe.py',str(out/'CLAP')],check=True,timeout=45)
+subprocess.run(['xvfb-run','-a','build/checks/Release/seidr_clap_test',str(out/'CLAP')],check=True,timeout=60)
 report.append('CLAP synth and FX descriptors verified')
 print(*report,sep='\n')
 (dest/'checks.txt').write_text('\n'.join(report)+'\n')

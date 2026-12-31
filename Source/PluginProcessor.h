@@ -7,16 +7,10 @@
 #include "DSP/EffectsEngine.h"
 #include "FxMotion.h"
 
-#if HAS_CLAP_JUCE_EXTENSIONS
-#include "clap-juce-extensions/clap-juce-extensions.h"
-#endif
 
 namespace GranularLab
 {
     class GranularLabAudioProcessor : public juce::AudioProcessor
-#if HAS_CLAP_JUCE_EXTENSIONS
-        , public clap_juce_extensions::clap_extensions
-#endif
     {
     public:
         GranularLabAudioProcessor();
