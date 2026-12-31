@@ -1,0 +1,5 @@
+/build/
+/stage/
+*.fui13
+*.fuifx
+*.zip
