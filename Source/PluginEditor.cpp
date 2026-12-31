@@ -217,11 +217,67 @@ namespace GranularLab
         modulationPanel.setBounds(bottomDeck);
     }
 
+    void GranularLabAudioProcessorEditor::checkStandaloneWindow()
+    {
+        auto* window = findParentComponentOfClass<juce::ResizableWindow>();
+        const bool active = window != nullptr && window->isOnDesktop()
+                         && window->isVisible() && !window->isMinimised()
+                         && !window->isFullScreen() && isVisible();
+       #if FUI_X11_WINDOW_GUARD
+        const auto now = juce::Time::getMillisecondCounterHiRes();
+        if (window != nullptr && window->isOnDesktop() && now >= nextNativeCheck)
+        {
+            nextNativeCheck = now + (startupChecks < 60 ? 150.0 : 500.0);
+            if (startupChecks < 60) ++startupChecks;
+            if (auto* peer = window->getPeer())
+            {
+                if (startupChecks == 1) processorRef.trace71("FX native X11 guard started");
+                const auto scale = peer->getPlatformScaleFactor() * juce::Desktop::getInstance().getGlobalScaleFactor();
+                const auto w = juce::roundToInt((processorRef.viewW.load() + 8) * scale);
+                const auto h = juce::roundToInt((processorRef.viewH.load() + 34 + juce::jlimit(0, 100, getY())) * scale);
+                if (nativeWindow.poll(peer->getNativeHandle(), w, h))
+                {
+                    processorRef.trace71("FX native X11 resize requested");
+                    window->repaint();
+                }
+            }
+        }
+       #endif
+        const auto action = windowGuard.observe(active, getWidth(), getHeight(),
+            active ? window->getWidth() : 0, active ? window->getHeight() : 0);
+        if (action == FxWindowGuard::Action::remember)
+        {
+            processorRef.viewW.store(getWidth());
+            processorRef.viewH.store(getHeight());
+        }
+        if (window == nullptr || action != FxWindowGuard::Action::repair) return;
+
+        const int w = juce::jlimit(960, 1400, processorRef.viewW.load());
+        const int h = juce::jlimit(720, 1000, processorRef.viewH.load());
+        processorRef.trace71("Repair FX window " + juce::String(window->getWidth()) + "x"
+            + juce::String(window->getHeight()) + " editor " + juce::String(getWidth())
+            + "x" + juce::String(getHeight()));
+        // The standalone wrapper can include JUCE's muted-input notification above the editor.
+        const int banner = juce::jlimit(0, 100, getY());
+        setSize(w, h);
+        window->setContentComponentSize(w, h + banner);
+        if (auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(window->getScreenBounds()))
+        {
+            const auto area = display->userArea;
+            const auto x = juce::jlimit(area.getX(), juce::jmax(area.getX(), area.getRight() - window->getWidth()), window->getX());
+            const auto y = juce::jlimit(area.getY(), juce::jmax(area.getY(), area.getBottom() - window->getHeight()), window->getY());
+            window->setTopLeftPosition(x, y);
+        }
+        window->repaint();
+    }
+
     void GranularLabAudioProcessorEditor::timerCallback()
     {
+        const bool standalone = processorRef.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
+        if (standalone) checkStandaloneWindow();
         if(isShowing()){
             if(!loggedVisible){processorRef.trace71("Window visible");loggedVisible=true;}
-            processorRef.viewW.store(getWidth());processorRef.viewH.store(getHeight());
+            if (!standalone) { processorRef.viewW.store(getWidth());processorRef.viewH.store(getHeight()); }
         }
         auto& fx=processorRef;auto& ring=fx.getGranularEngine().getAudioBuffer();
         bool frozen=ring.getFrozen();

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(GranularLab VERSION 0.1.1 LANGUAGES C CXX)
+project(GranularLab VERSION 0.1.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,7 +44,7 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 juce_add_plugin(GranularLab
-    VERSION 0.1.1
+    VERSION 0.1.2
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Source/SeidrIcon.png"
     COMPANY_NAME "Fuimadane"
     BUNDLE_ID "dk.fuimadane.seidrfx"
@@ -59,6 +59,13 @@ juce_add_plugin(GranularLab
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(X11 REQUIRED)
+    target_sources(GranularLab PRIVATE Source/FxNativeWindow.cpp)
+    target_link_libraries(GranularLab PRIVATE X11::X11)
+    target_compile_definitions(GranularLab PRIVATE FUI_X11_WINDOW_GUARD=1)
+endif()
 
 target_sources(GranularLab PRIVATE
     Source/Common/Parameters.h
@@ -146,7 +153,7 @@ if(SEIDR_APP_ONLY)
     set(SEIDR_FORMATS Standalone)
 endif()
 juce_add_plugin(GranularSynthLab
-    VERSION 0.1.1
+    VERSION 0.1.2
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Source/SeidrIcon.png"
     COMPANY_NAME "Fuimadane"
     BUNDLE_ID "dk.fuimadane.granularsynthlab"

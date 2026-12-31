@@ -4,6 +4,10 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include "FxPanel.h"
+#include "FxWindowGuard.h"
+#if FUI_X11_WINDOW_GUARD
+#include "FxNativeWindow.h"
+#endif
 #include "UI/CustomLookAndFeel.h"
 #include "UI/PresetBar.h"
 #include "UI/XYPad.h"
@@ -72,6 +76,13 @@ namespace GranularLab
         // Bottom Deck (Effects & Modulation)
         juce::TextButton tabEffectsBtn { "EFFECTS (FILTER / DELAY / REVERB / DRIVE)" };
         juce::TextButton tabModBtn { "MODULATION (LFO 1 / LFO 2)" };
+        FxWindowGuard windowGuard;
+       #if FUI_X11_WINDOW_GUARD
+        FxNativeWindow nativeWindow;
+        double nextNativeCheck = 0;
+        int startupChecks = 0;
+       #endif
+        void checkStandaloneWindow();
         bool loggedVisible=false;
         bool showingEffectsTab { true };
 

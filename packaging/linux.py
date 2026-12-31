@@ -60,7 +60,7 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     (app/'AppRun').write_text('#!/bin/sh\nexec "$(dirname "$0")/usr/bin/'+key+'" "$@"\n')
     (app/'AppRun').chmod(0o755)
     (app/(key+'.desktop')).write_text('[Desktop Entry]\nName=Fuimadane – '+label.replace('SEIDR','SEIÐR')+'\nType=Application\nExec='+key+'\nIcon='+key+'\nCategories=AudioVideo;Audio;\nTerminal=false\n')
-    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.1-x86_64.AppImage')
+    image=out/('Fuimadane-'+label.replace(' ','-')+'-0.1.2-x86_64.AppImage')
     subprocess.run([tool,'--runtime-file',runtime,app,image],check=True,env=dict(os.environ,ARCH='x86_64',APPIMAGE_EXTRACT_AND_RUN='1'))
     image.chmod(0o755)
     check=Path('check-'+key)
@@ -68,12 +68,16 @@ for target,key,label,cid in [('GranularSynthLab','seidr','SEIDR','ABCDEF019182FA
     subprocess.run([image.resolve(),'--appimage-extract'],cwd=check,stdout=subprocess.DEVNULL,check=True)
     root=check/'squashfs-root'
     if sha(root/'usr/bin'/key)!=sha(exe):stop('AppImage mismatch')
+    if key=='seidr-fx':
+        subprocess.run(['xvfb-run','-a','python3','packaging/check_fx.py',str((root/'AppRun').resolve())],
+                       env=dict(os.environ, HOME=str(check.resolve()), FUI_FX_LOG=str(dest/'fx-window.log')),check=True,timeout=40)
+        report.append('FX window size OK after 8x34 resize request')
     code=subprocess.run(['xvfb-run','-a','timeout','8s',root/'AppRun'],env=dict(os.environ,HOME=str(check.resolve()))).returncode
     if code!=124:stop(f'{key} exited early ({code})')
     report.append(key+' stayed open 8 seconds under Xvfb')
 print(*report,sep='\n')
 (dest/'checks.txt').write_text('\n'.join(report)+'\n')
-file=dest/'Fuimadane-SEIDR-0.1.1-alpha-Linux-x86_64.zip'
+file=dest/'Fuimadane-SEIDR-0.1.2-alpha-Linux-x86_64.zip'
 pending=file.with_suffix('.partial')
 with zipfile.ZipFile(pending,'w',zipfile.ZIP_DEFLATED) as z:
     for f in out.rglob('*'):

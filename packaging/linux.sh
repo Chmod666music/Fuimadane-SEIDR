@@ -2,11 +2,16 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y --no-install-recommends file desktop-file-utils squashfs-tools fonts-dejavu-core build-essential cmake ninja-build pkg-config libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev libxkbcommon-dev libjack-jackd2-dev zlib1g-dev ca-certificates python3 git xvfb xauth libx11-xcb1
+apt-get install -y --no-install-recommends xdotool file desktop-file-utils squashfs-tools fonts-dejavu-core build-essential cmake ninja-build pkg-config libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev libxkbcommon-dev libjack-jackd2-dev zlib1g-dev ca-certificates python3 git xvfb xauth libx11-xcb1
 mkdir -p /tmp/project
 cp -r /src/. /tmp/project/
 cd /tmp/project
 export CMAKE_BUILD_PARALLEL_LEVEL=2
+g++ -std=c++20 packaging/test_guard.cpp -o /tmp/test_guard
+/tmp/test_guard
+g++ -std=c++20 packaging/test_native.cpp Source/FxNativeWindow.cpp -lX11 -o /tmp/test_native
+xvfb-run -a /tmp/test_native
+echo "X11 native 8x34 -> 1068x814 OK"
 python3 packaging/linux.py tools
 for tool in file desktop-file-validate mksquashfs xvfb-run xauth objdump ldd timeout; do
     command -v "$tool"
