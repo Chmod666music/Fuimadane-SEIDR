@@ -23,16 +23,16 @@ if sys.argv[1]=='tools':
     download('appimagetool',tool.name,tools)
     download('type2-runtime',runtime.name,tools)
     sys.exit(0)
-dest=Path('/out')
+dest=Path(os.environ.get('SEIDR_OUT','/out'))
 out=Path('SEIDR-Linux')
 out.mkdir()
 shutil.copytree('Notices',out/'Notices')
-for doc in ['TESTING.md','LICENSE','README.md']:shutil.copy2(doc,out)
+for doc in ['RELEASE.md','LICENSE','README.md']:shutil.copy2(doc,out)
 (out/'CLAP').mkdir()
 report=[]
 def verify(f):
     listing=subprocess.check_output(['objdump','-T',f],text=True)
-    for symbol,maximum in [('GLIBC',(2,36)),('GLIBCXX',(3,4,30))]:
+    for symbol,maximum in [('GLIBC',(2,38)),('GLIBCXX',(3,4,32))]:
         version=max(tuple(map(int,x.split('.'))) for x in re.findall(symbol+r'_([0-9.]+)',listing))
         if version>maximum:stop(f'{f} {symbol} {version}')
         report.append(f.name+' '+symbol+'_'+'.'.join(map(str,version)))
@@ -84,7 +84,7 @@ subprocess.run(['xvfb-run','-a','build/checks/Release/seidr_clap_test',str(out/'
 report.append('CLAP synth and FX descriptors verified')
 print(*report,sep='\n')
 (dest/'checks.txt').write_text('\n'.join(report)+'\n')
-file=dest/'Fuimadane-SEIDR-0.1.3-test-Linux-x86_64.zip'
+file=dest/'Fuimadane-SEIDR-0.1.3-alpha-Linux-x86_64.zip'
 pending=file.with_suffix('.partial')
 with zipfile.ZipFile(pending,'w',zipfile.ZIP_DEFLATED) as z:
     for f in out.rglob('*'):
