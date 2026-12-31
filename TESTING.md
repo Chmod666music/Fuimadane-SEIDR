@@ -1,4 +1,6 @@
 # FUIMADANE – SEIÐR 0.1.3 · test build
+
+Intel Mac test for macOS 10.15 Catalina. Built with a 10.15 deployment target, not yet validated on Catalina. These bundles are ad hoc signed and not notarized. If macOS blocks a bundle, please report the message and leave security settings unchanged.
 The synth goes on a MIDI track. SEIDR FX needs audio input. Lower the monitoring level before enabling live input. Test with copies of projects. Keep previous bundles outside your scan paths.
 
 Copy complete .clap files or bundles into your user CLAP folder, then rescan.
