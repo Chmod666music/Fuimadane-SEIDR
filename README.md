@@ -6,6 +6,10 @@ A granular instrument and a live audio effect for Linux. Start with a voice reco
 
 **[I Turned My Voice Into a Granular Synth](https://youtu.be/qyvYSA6yJvM)** · Watch the demo on YouTube (7:07)
 
+[![Watch the SEIÐR bass tagelharpa demo on YouTube](https://img.youtube.com/vi/2raajbRnAiQ/hqdefault.jpg)](https://youtu.be/2raajbRnAiQ)
+
+**[One Bass Tagelharpa Sample, One Layer](https://youtu.be/2raajbRnAiQ)** · Hear how grain size and density shape a single bowed note in D (3:48)
+
 ## Linux x86_64 · v0.1.3 Public Alpha
 
 Both the four-layer granular synth and SEIÐR FX now run as **CLAP plug-ins on Linux**. The Linux ZIP also includes both VST3 bundles and both standalone AppImages.
