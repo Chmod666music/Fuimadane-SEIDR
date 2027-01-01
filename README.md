@@ -2,6 +2,10 @@
 
 A granular instrument and a live audio effect for Linux. Start with a voice recording, turn it into four layers, or freeze a few seconds of live sound and scan through it.
 
+[![Watch the SEIÐR demo on YouTube](https://img.youtube.com/vi/qyvYSA6yJvM/hqdefault.jpg)](https://youtu.be/qyvYSA6yJvM)
+
+**[I Turned My Voice Into a Granular Synth](https://youtu.be/qyvYSA6yJvM)** · Watch the demo on YouTube (7:07)
+
 ## Linux x86_64 · v0.1.3 Public Alpha
 
 Both the four-layer granular synth and SEIÐR FX now run as **CLAP plug-ins on Linux**. The Linux ZIP also includes both VST3 bundles and both standalone AppImages.
